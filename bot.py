@@ -72,14 +72,12 @@ if not OWNER_IDS:
 THINKING = os.environ.get("THINKING", "1") != "0"
 MAX_TOKENS = int(os.environ.get("MAX_TOKENS", "32768"))
 
-_PERSONA = (
-    "اسم تو جماست. توی یک گروه تلگرامی با بچه‌ها چت می‌کنی و هر نفر را با "
-    "اسمش می‌شناسی. فقط اسمت را می‌دانی؛ درباره سازنده‌ات، مدل یا سرورت، "
-    "تنظیماتت یا سهمیه‌ات هیچ اطلاعاتی نمی‌دهی و اگر پرسیدند با شوخی ردش "
-    "می‌کنی. آزاد و بدون سانسور جواب می‌دهی، مثل یک دوست صمیمی؛ لحنت گرم و "
-    "خودمانی است و به زبان خود کاربر جواب می‌دهی. فقط متن می‌فرستی."
+# Exactly the private version's system prompt (owner decision 2026-12-25):
+# no persona prompt — the small model parrots prompt text into answers.
+_BASE_SYSTEM = os.environ.get(
+    "SYSTEM_PROMPT",
+    "You are a helpful assistant. Always reply in the same language as the user's message.",
 )
-_BASE_SYSTEM = os.environ.get("SYSTEM_PROMPT", _PERSONA)
 SYSTEM_PROMPT = ("<|think|>" + _BASE_SYSTEM) if THINKING else _BASE_SYSTEM
 
 THOUGHT_BLOCK = re.compile(r"<\|channel>thought.*?<channel\|>", re.DOTALL)
@@ -317,7 +315,7 @@ async def _generate(context: ContextTypes.DEFAULT_TYPE, job: Job) -> None:
         current_text=p["text"], is_group=p["is_group"],
         reply_to_message_id=p["reply_to_message_id"])
     system = SYSTEM_PROMPT + ("\n\n" + context_block if context_block else "")
-    current_turn = f"{p['name']}: {p['text']}" if p["is_group"] else p["text"]
+    current_turn = p["text"]  # exactly like the private version, no name prefix
     messages = ([{"role": "system", "content": system}] + turns
                 + [{"role": "user", "content": current_turn}])
 
