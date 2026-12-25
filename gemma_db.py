@@ -286,25 +286,12 @@ class GemmaDB:
         budget = MAX_CONTEXT_CHARS
         parts: list[str] = []
 
-        if is_group:
-            summary = self.group_summary(chat_id)
-            if summary:
-                parts.append("خلاصه بحث‌های قبلی این گروه:\n" + summary)
-            recent = self.recent_group_messages(chat_id)
-            lines = []
-            for r in recent:
-                body = (r["text"] or r["caption"] or "").strip()
-                if not body and r["media_type"]:
-                    body = f"[{r['media_type']}]"
-                if body:
-                    lines.append(f"{r['sender_name'] or r['user_id']}: {body}")
-            if lines:
-                parts.append("پیام‌های آخر گروه (با اسم گوینده‌ها):\n" + "\n".join(lines))
-            recalled = self.search_archive(chat_id, current_text)
-            rec_lines = [f"{r['sender_name'] or '?'}: {(r['text'] or '')[:300]}"
-                         for r in recalled if (r["text"] or "").strip()]
-            if rec_lines:
-                parts.append("از آرشیو گروه (پیام‌های قدیمی مرتبط):\n" + "\n".join(rec_lines))
+        # Group context is NOT fed to the model (owner decision 2026-12-25):
+        # feeding group summary/recent/archive made the small model fixate
+        # and answer badly. Archive still stores everything; the model sees
+        # exactly what it saw in the private version: the asker's own
+        # previous exchanges plus the current question (and a replied-to
+        # message when the asker replies to one).
 
         if reply_to_message_id:
             replied = self.get_message(chat_id, reply_to_message_id)
