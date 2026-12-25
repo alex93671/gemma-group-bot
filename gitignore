@@ -1,0 +1,14 @@
+models/
+llama/
+llama-src/
+.venv/
+config.env
+secrets.env
+gemma.db
+gemma.db-*
+history.json
+heartbeat.txt
+*.log
+*.out
+*.bak*
+__pycache__/
